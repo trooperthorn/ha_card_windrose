@@ -1,6 +1,8 @@
 # Lovelace Windrose card
 
+<!-- ha-marketplace:exclude-start -->
 [![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/integration)
+<!-- ha-marketplace:exclude-end -->
 
 [!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://buymeacoffee.com/aukedejonga)
 
@@ -16,6 +18,7 @@ Look here for example configurations with screepcapture: [examples](EXAMPLES.md)
 <img alt="Peview bars right" src="https://raw.githubusercontent.com/aukedejong/ha-windrose-card/main/example/windrose-example-bottom.png?raw=true" width="482"/>
 <img alt="Peview bars right" src="https://raw.githubusercontent.com/aukedejong/ha-windrose-card/main/example/windrose-play-demo-animated.gif?raw=true" width="482"/>
 
+<!-- ha-marketplace:exclude-start -->
 ## Install
 
 ### HACS (recommended)
@@ -63,6 +66,7 @@ Select "Manage Resources"
 5. Enter this for url: /hacsfiles/lovelace-windrose-card/windrose-card.js
 6. Click the check box for "Javascript Module" and
 7. Click the word "Create" in the corner to add the entry.
+<!-- ha-marketplace:exclude-end -->
 
 ### Example configurations:
 
