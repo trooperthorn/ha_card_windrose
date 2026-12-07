@@ -15,7 +15,7 @@ repository. Work here happens only in this fork.
 | 0 | Investigation: #193 thread, #127 workaround check, moon-entity check, #166 split | Done |
 | 1 | #201 (card_height/content_align), #51 (docs) | Done |
 | 2 | #207, #165, #211 (corner_info), #125 (already covered, no code) | Done |
-| 3 | #226 (real bug found, fixed), #225, #108, #127 (documented instead) | Done |
+| 3 | #226 (fixed; root cause corrected 2026-12-07), #225, #108, #127 (documented instead) | Done |
 | 4 | Folded into phase 3 (#225) | Done |
 | 5 | #193 (wind speed bar) | Not started: needs the full thread read (done in phase 0) plus a UX decision upstream itself hasn't settled on; not attempting a novel design here. |
 | 6 | #90 sun half (done); #171 already covered by existing `background_image`, no code needed | Done |
@@ -50,7 +50,7 @@ depends on behavior nobody has been able to pin down.
 
 | # | Title | Effort | Notes |
 | --- | --- | --- | --- |
-| [226](https://github.com/aukedejong/lovelace-windrose-card/issues/226) | `data_period.from_date` / `to_date` (fixed range) not accepted | S | Done, and not what it looked like: `from_date`/`to_date` already shipped in v2.6.0, before the issue was filed. The reporter's date string was missing the ISO `T` separator; `new Date()` parses that leniently in some engines and rejects it in others. Fixed by validating against an explicit ISO 8601 regex before parsing, see [decisions.md](decisions.md). No schema change needed. |
+| [226](https://github.com/aukedejong/lovelace-windrose-card/issues/226) | `data_period.from_date` / `to_date` (fixed range) not accepted | S | Done (corrected 2026-12-07). Real root cause: `Period.clone()` dropped `from_date`/`to_date`, so every fixed-range config threw `No data period config option available.`; fixed by porting upstream 936e87d. The v2.8.0 fix (validating against an explicit ISO 8601 regex, since the reporter's string also lacked the `T` separator) was a misdiagnosis of the failure, but is kept as a useful check. See [decisions.md](decisions.md). No schema change needed. |
 | [225](https://github.com/aukedejong/lovelace-windrose-card/issues/225) | Text-block variables (`{max-speed}` etc.) only resolve for the first `windspeed_entities` entry | M | Done: every matched group now feeds index-suffixed variables (`max-speed-1`, etc.) alongside the existing unsuffixed active-entity ones, plus new `min-speed-time`/`min-speed-direction`/`max-speed-time`/`max-speed-direction`. Found and fixed a pre-existing bug in the process: `minSpeed` was hardcoded to start at 0 and so was always 0 for any non-negative speed sensor; see [decisions.md](decisions.md). |
 | [193](https://github.com/aukedejong/lovelace-windrose-card/issues/193) | Wind speed bar: label overlap at small percentages, inconsistent bar-width scaling | M | 11 comments, so likely has upstream discussion narrowing the actual scaling bug. Read the full thread before touching the renderer; this may be two separate issues (a CSS/collision-detection fix and a real scaling bug). |
 | [108](https://github.com/aukedejong/lovelace-windrose-card/issues/108) | Separate time window for the averaging used by dynamic speed-range colors vs. the rose's own period | M | Done: `average_period_back` on a `windspeed_entities` item (requires `dynamic_speed_ranges`). Fetches that entity's own raw average over an independent window, in parallel with the normal display-period fetch; falls back to the existing average-of-the-display-period behavior when unset. See docs/decisions.md. |
