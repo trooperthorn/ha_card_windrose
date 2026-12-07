@@ -21,7 +21,13 @@ Look here for example configurations with screepcapture: [examples](EXAMPLES.md)
 <!-- ha-marketplace:exclude-start -->
 ## Install
 
-### HACS (recommended)
+### Marketplace (Home Assistant 2026.11 and later)
+
+Install the card from the Marketplace, which replaces HACS on these versions:
+
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=trooperthorn&repository=ha_card_windrose&category=plugin)
+
+### HACS (recommended before Home Assistant 2026.11)
 
 This card is available in [HACS](https://hacs.xyz/) (Home Assistant Community Store).
 <small>*HACS is a third party community store and is not included in Home Assistant out of the box.*</small>
