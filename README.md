@@ -1,6 +1,8 @@
 # Lovelace Windrose card
 
+<!-- ha-marketplace:exclude-start -->
 [![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/integration)
+<!-- ha-marketplace:exclude-end -->
 
 [!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://buymeacoffee.com/aukedejonga)
 
@@ -16,9 +18,16 @@ Look here for example configurations with screepcapture: [examples](EXAMPLES.md)
 <img alt="Peview bars right" src="https://raw.githubusercontent.com/aukedejong/ha-windrose-card/main/example/windrose-example-bottom.png?raw=true" width="482"/>
 <img alt="Peview bars right" src="https://raw.githubusercontent.com/aukedejong/ha-windrose-card/main/example/windrose-play-demo-animated.gif?raw=true" width="482"/>
 
+<!-- ha-marketplace:exclude-start -->
 ## Install
 
-### HACS (recommended)
+### Marketplace (Home Assistant 2026.11 and later)
+
+Install the card from the Marketplace, which replaces HACS on these versions:
+
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=trooperthorn&repository=ha_card_windrose&category=plugin)
+
+### HACS (recommended before Home Assistant 2026.11)
 
 This card is available in [HACS](https://hacs.xyz/) (Home Assistant Community Store).
 <small>*HACS is a third party community store and is not included in Home Assistant out of the box.*</small>
@@ -63,6 +72,7 @@ Select "Manage Resources"
 5. Enter this for url: /hacsfiles/lovelace-windrose-card/windrose-card.js
 6. Click the check box for "Javascript Module" and
 7. Click the word "Create" in the corner to add the entry.
+<!-- ha-marketplace:exclude-end -->
 
 ### Example configurations:
 
