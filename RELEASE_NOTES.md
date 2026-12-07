@@ -4,6 +4,7 @@ Fork changes not yet released (trooperthorn/ha_card_windrose).
 
 Fixes:
 - `data_period.from_date`/`to_date` works again. The active period was copied without its fixed dates, so every fixed date range failed with "No data period config option available." The v2.8.0 change for #226 only added stricter ISO 8601 validation, which did not fix this. Ported from upstream 936e87d. Fixes #226
+- Statistics (`use_statistics`) whose first value is 0 are read correctly. A first value of 0 was treated as a missing statistic. Ported from upstream ef94615 (statistics fix only). Fixes #228
 
 ### v2.9.1
 

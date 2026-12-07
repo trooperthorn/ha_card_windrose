@@ -279,3 +279,19 @@ Alternative considered: dropping the ISO 8601 regex check added on
 2026-09-08, since it did not fix the reported bug. Kept it: it still turns
 an engine-dependent parse of a malformed string into a consistent, clear
 config error, and it accepts every format the README documents.
+
+## 2026-12-07: statistics whose first value is 0 (upstream #228)
+
+[`Measurement.initStats()`](../src/measurement-provider/Measurement.ts)
+picked the statistic type (`min`, `max` or `mean`) by testing the first
+record's value for truthiness, so a first value of `0` (a calm first hour on
+a wind speed sensor, or a north direction) matched no branch. The getters
+then stayed unset, or kept the ones from the previous entity's parse, so
+the card either threw or read the wrong statistic. Ported upstream's fix
+from ef94615: test for the key (`"min" in statData`) instead of the value.
+Only that hunk was ported. The same upstream commit's current-direction
+arrow options were left out because this fork has its own
+`CurrentDirectionConfig`. A search for the same truthiness pattern on other
+numeric statistics found no other instance (`HAMeasurementProvider.hasValue()`
+already checks for `null`/`undefined`/`''` explicitly).
+`src/measurement-provider/Measurement.test.ts` covers all three types.
