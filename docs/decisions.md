@@ -60,6 +60,13 @@ readers can tell a pre-existing issue from a regression.
 
 ## 2026-09-08: #226 ("data_period from_date/to_date not possible") is not a missing feature
 
+> **Corrected 2026-12-07:** the root cause below was a misdiagnosis. The real
+> bug was in `Period.clone()`, which dropped the fixed dates, so *every*
+> `from_date`/`to_date` config failed, valid ISO strings included. See
+> "2026-12-07: #226 real root cause" further down. The ISO 8601 validation
+> described here was kept; it is still a correct, useful check, it just was
+> not what broke the reporter's card.
+
 `from_date` / `to_date` (a fixed absolute date range for `data_period`) were
 already released in v2.6.0 (2026-08-23, `git log -1 --format=%cd -- src/config/buttons/Period.ts`)
 and are documented in the README's `data_period` table. The upstream issue
@@ -247,3 +254,28 @@ interval but left the handle set, so `initInterval()` refused to start a new
 one when the dashboard reattached the card after a view change, and the card
 stopped refreshing. The handle is now reset, and a reattached card whose data
 is older than one `refresh_interval` reloads immediately.
+
+## 2026-12-07: #226 real root cause, `Period.clone()` dropped the fixed dates
+
+The 2026-09-08 entry blamed #226 on the reporter's malformed date string.
+That was wrong. [`Period.clone()`](../src/config/buttons/Period.ts) rebuilt
+the period with `undefined, undefined` for `initStartTime`/`initEndTime`.
+`Period.determineActivePeriod()` always clones the configured period, so the
+active period had no start or end date, `calculateTimeRange()` found none of
+the other period options set, and the card threw
+`No data period config option available.` for any `from_date`/`to_date`
+config, valid ISO 8601 strings included. The 2026-09-08 investigation tested
+`ConfigCheckUtils.checkDateString` in isolation and never followed the
+config through `determineActivePeriod()`, which is where it broke.
+
+Fix ported by hand from upstream 936e87d: `clone()` passes
+`this.initStartTime, this.initEndTime` through. Sharing the `Date` instances
+between the original and the clone is safe: `movePeriod()` goes through
+date-fns, which returns new `Date` objects rather than mutating its input.
+Upstream's `src/config/buttons/Period.test.ts` came along unchanged and
+fails without the fix.
+
+Alternative considered: dropping the ISO 8601 regex check added on
+2026-09-08, since it did not fix the reported bug. Kept it: it still turns
+an engine-dependent parse of a malformed string into a consistent, clear
+config error, and it accepts every format the README documents.
