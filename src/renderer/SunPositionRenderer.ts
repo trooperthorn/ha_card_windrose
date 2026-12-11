@@ -22,7 +22,7 @@ export class SunPositionRenderer {
         this.roseCenter = this.dimensionCalculator.roseCenter();
     }
 
-    drawSunPosition(sunDegrees: number | undefined): void {
+    drawSunPosition(sunDegrees: number | undefined, animate: boolean): void {
         if (this.markerElement === undefined) {
             this.drawMarker();
         }
@@ -30,9 +30,12 @@ export class SunPositionRenderer {
             this.markerElement!.attr({visibility: "hidden"});
         } else {
             this.markerElement!.attr({visibility: "visible"});
-            this.markerElement!.animate(700, 0, 'now')
-                .transform({rotate: sunDegrees, originX: this.roseCenter.x, originY: this.roseCenter.y})
-                .ease('<>');
+            const transform = { rotate: sunDegrees, originX: this.roseCenter.x, originY: this.roseCenter.y };
+            if (animate) {
+                this.markerElement!.animate(700, 0, 'now').transform(transform).ease('<>');
+            } else {
+                this.markerElement!.transform(transform);
+            }
         }
     }
 

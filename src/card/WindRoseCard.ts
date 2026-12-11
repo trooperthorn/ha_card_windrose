@@ -31,7 +31,7 @@ import { DateTimeFormatter } from "../formatter/DateTimeFormatter";
 
 /* eslint no-console: 0 */
 console.info(
-    `%c  WINDROSE-CARD  %c Version 2026.12.11.1 `,
+    `%c  WINDROSE-CARD  %c Version 2026.12.11.2 `,
     'color: orange; font-weight: bold; background: black',
     'color: white; font-weight: bold; background: dimgray',
 );
@@ -116,7 +116,8 @@ export class WindRoseCard extends LitElement {
             this.measurementProvider = new HAMeasurementProvider(new HAWebservice(this._hass), dateTimeFormatter, this.cardConfig);
             this.windRoseDirigent.init(this.cardConfig, this.measurementProvider, this.entityStateProcessor, dateTimeFormatter, this._hass);
             this.entityStateProcessor.init(this.cardConfig)
-            this.refreshMeasurements(!this.cardConfig.disableAnimations);
+            // The first draw of a config is not animated; later refreshes are.
+            this.refreshMeasurements(false);
         } catch(e) {
             Log.error("Error during init: ", e);
             this.errorMessage = e as string;

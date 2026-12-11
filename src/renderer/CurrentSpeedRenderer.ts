@@ -86,7 +86,7 @@ export class CurrentSpeedRenderer {
         }
     }
 
-    drawCurrentSpeed(currentSpeed: number | undefined): void {
+    drawCurrentSpeed(currentSpeed: number | undefined, animate: boolean): void {
         if (!this.initDone) {
             return;
         }
@@ -116,9 +116,11 @@ export class CurrentSpeedRenderer {
                     transform = { position: { x: this.arrowStartX, y: arrowPos } };
                 }
             }
-            this.arrowElement!.animate(700, 0, 'now')
-                .transform(transform)
-                .ease('<>');
+            if (animate) {
+                this.arrowElement!.animate(700, 0, 'now').transform(transform).ease('<>');
+            } else {
+                this.arrowElement!.transform(transform);
+            }
         }
     }
 

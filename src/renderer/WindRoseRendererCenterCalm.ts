@@ -145,7 +145,7 @@ export class WindRoseRendererCenterCalm implements WindRoseRenderer {
         this.roseDrawn = false;
     }
 
-    rotateWindRose() {
+    rotateWindRose(animate: boolean) {
         if (this.roseGroup === undefined) {
             this.log.method('rotateWindRose', 'not rendered yet');
             return;
@@ -153,13 +153,19 @@ export class WindRoseRendererCenterCalm implements WindRoseRenderer {
         this.log.method('rotateWindRose');
         const deg = this.degreesCalculator.getRoseRenderDegrees();
 
-        this.roseGroup.animate(700, 0, 'now')
-            .transform({ rotate: deg, originX: this.roseCenter.x, originY: this.roseCenter.y})
-            .ease('<>');
+        const roseTransform = { rotate: deg, originX: this.roseCenter.x, originY: this.roseCenter.y };
+        if (animate) {
+            this.roseGroup.animate(700, 0, 'now').transform(roseTransform).ease('<>');
+        } else {
+            this.roseGroup.transform(roseTransform);
+        }
         for (const label of this.windDirectionTextGroup.children()) {
-                label.animate(700, 0, 'now')
-                    .transform({ rotate: -deg, originX: label.cx(), originY: label.cy()})
-                    .ease('<>');
+            const labelTransform = { rotate: -deg, originX: label.cx(), originY: label.cy() };
+            if (animate) {
+                label.animate(700, 0, 'now').transform(labelTransform).ease('<>');
+            } else {
+                label.transform(labelTransform);
+            }
         }
     }
 

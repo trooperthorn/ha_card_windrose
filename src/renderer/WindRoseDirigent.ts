@@ -75,6 +75,10 @@ export class WindRoseDirigent {
     private readonly sendEvent: (event: CustomEvent) => void;
     private initReady = false;
     private measurementsReady = false;
+    // False until the first graphs of a config are drawn, so the arrows,
+    // sun marker and compass rotation appear in place on load instead of
+    // swinging in from north. Live state changes after that animate.
+    private graphsRendered = false;
 
     constructor(svg: Svg, sendEvent: (event: CustomEvent) => void) {
         this.svg = svg;
@@ -90,6 +94,7 @@ export class WindRoseDirigent {
         this.log.method("init");
         this.initReady = true;
         this.measurementsReady = false;
+        this.graphsRendered = false;
         this.cardConfig = cardConfig;
         this.measurementProvider = measurementProvider;
         this.svgUtil = new SvgUtil(this.svg);
@@ -241,10 +246,10 @@ export class WindRoseDirigent {
             for(const currentSpeedRenderer of this.currentSpeedRenderers) {
                 const barIndex = currentSpeedRenderer.getBarIndex();
                 currentSpeedRenderer.initScale(this.windRoseData[barIndex]);
-                currentSpeedRenderer.drawCurrentSpeed(this.entityStatesProcessor.getWindSpeed(barIndex));
+                currentSpeedRenderer.drawCurrentSpeed(this.entityStatesProcessor.getWindSpeed(barIndex), this.graphsRendered);
             }
-            this.currentDirectionRenderer?.drawCurrentWindDirection(this.degreesCalculator.getWindDirectionRenderDegrees());
-            this.sunPositionRenderer?.drawSunPosition(this.degreesCalculator.getSunRenderDegrees());
+            this.currentDirectionRenderer?.drawCurrentWindDirection(this.degreesCalculator.getWindDirectionRenderDegrees(), this.graphsRendered);
+            this.sunPositionRenderer?.drawSunPosition(this.degreesCalculator.getSunRenderDegrees(), this.graphsRendered);
             this.infoCornersRendeerer?.drawCornerValues(this.entityStatesProcessor.getCornerInfoStates());
 
             if (this.cardConfig.roseConfig.backgroundImage !== undefined && this.backgroundElement === undefined) {
@@ -252,10 +257,11 @@ export class WindRoseDirigent {
             }
             this.currentDirectionRenderer?.moveToFront();
             this.sunPositionRenderer?.moveToFront();
-            this.windRoseRenderer.rotateWindRose();
+            this.windRoseRenderer.rotateWindRose(this.graphsRendered);
             this.touchFacesRenderer.moveToFront();
             this.windBarRenderers.forEach(windBarrenderer => windBarrenderer.moveEventSegmentsToFront());
             this.htmlRenderer.renderTextBlocks();
+            this.graphsRendered = true;
         }, animate ? 300 : 0);
     }
 
@@ -266,23 +272,23 @@ export class WindRoseDirigent {
         this.log.method('updateStateRender', this.initReady);
         for (const currentSpeedRenderer of this.currentSpeedRenderers) {
             if (this.entityStatesProcessor.hasWindSpeedUpdate(currentSpeedRenderer.getBarIndex())) {
-                currentSpeedRenderer.drawCurrentSpeed(this.entityStatesProcessor.getWindSpeed(currentSpeedRenderer.getBarIndex(), false));
+                currentSpeedRenderer.drawCurrentSpeed(this.entityStatesProcessor.getWindSpeed(currentSpeedRenderer.getBarIndex(), false), this.graphsRendered);
             }
         }
         if (this.entityStatesProcessor.hasWindDirectionUpdate() || this.entityStatesProcessor.hasWindSpeedUpdate(0)) {
             this.degreesCalculator.setWindDirectionDegrees(this.entityStatesProcessor.getWindDirection());
             this.degreesCalculator.setWindSpeed(this.entityStatesProcessor.getWindSpeed(0));
-            this.currentDirectionRenderer?.drawCurrentWindDirection(this.degreesCalculator.getWindDirectionRenderDegrees());
+            this.currentDirectionRenderer?.drawCurrentWindDirection(this.degreesCalculator.getWindDirectionRenderDegrees(), this.graphsRendered);
         }
         if (this.entityStatesProcessor.hasCompassDirectionUpdate()) {
             this.degreesCalculator.setCompassDegrees(this.entityStatesProcessor.getCompassDirection());
-            this.currentDirectionRenderer?.drawCurrentWindDirection(this.degreesCalculator.getWindDirectionRenderDegrees());
-            this.sunPositionRenderer?.drawSunPosition(this.degreesCalculator.getSunRenderDegrees());
-            this.windRoseRenderer.rotateWindRose();
+            this.currentDirectionRenderer?.drawCurrentWindDirection(this.degreesCalculator.getWindDirectionRenderDegrees(), this.graphsRendered);
+            this.sunPositionRenderer?.drawSunPosition(this.degreesCalculator.getSunRenderDegrees(), this.graphsRendered);
+            this.windRoseRenderer.rotateWindRose(this.graphsRendered);
         }
         if (this.entityStatesProcessor.hasSunPositionUpdate()) {
             this.degreesCalculator.setSunDegrees(this.entityStatesProcessor.getSunPosition());
-            this.sunPositionRenderer?.drawSunPosition(this.degreesCalculator.getSunRenderDegrees());
+            this.sunPositionRenderer?.drawSunPosition(this.degreesCalculator.getSunRenderDegrees(), this.graphsRendered);
         }
         if (this.entityStatesProcessor.hasCornerInfoUpdates()) {
             this.infoCornersRendeerer.drawCornerValues(this.entityStatesProcessor.getCornerInfoStates());

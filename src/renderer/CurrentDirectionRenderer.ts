@@ -24,7 +24,7 @@ export class CurrentDirectionRenderer {
         this.roseCenter = this.dimensionCalculator.roseCenter();
     }
 
-    drawCurrentWindDirection(currentWindDirection: number | undefined): void {
+    drawCurrentWindDirection(currentWindDirection: number | undefined, animate: boolean): void {
         if (this.arrowElement === undefined) {
             this.drawArrow();
         }
@@ -41,9 +41,12 @@ export class CurrentDirectionRenderer {
         } else {
             this.arrowElement!.attr({ visibility: "visible" });
             this.centerElement!.attr({ visibility: "hidden" });
-            this.arrowElement!.animate(700, 0, 'now')
-                .transform({ rotate: currentWindDirection, originX: this.roseCenter.x, originY: this.roseCenter.y})
-                .ease('<>');
+            const transform = { rotate: currentWindDirection, originX: this.roseCenter.x, originY: this.roseCenter.y };
+            if (animate) {
+                this.arrowElement!.animate(700, 0, 'now').transform(transform).ease('<>');
+            } else {
+                this.arrowElement!.transform(transform);
+            }
         }
     }
 

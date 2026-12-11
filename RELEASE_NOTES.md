@@ -1,3 +1,10 @@
+### v2026.12.11.2
+
+Fork release (trooperthorn/ha_card_windrose).
+
+Changes:
+- The card no longer animates when it first loads. The rose and speed bars appear at full size, and the direction arrow, speed arrow, sun marker and compass rotation appear in place instead of swinging in from north. Interval refreshes and period buttons still shrink and regrow the rose, and the arrows still move when their states change.
+
 ### v2026.12.11.1
 
 Fork release (trooperthorn/ha_card_windrose). Releases now use date-based versions (YYYY.MM.DD.N) instead of 2.x numbers.
