@@ -295,3 +295,63 @@ arrow options were left out because this fork has its own
 numeric statistics found no other instance (`HAMeasurementProvider.hasValue()`
 already checks for `null`/`undefined`/`''` explicitly).
 `src/measurement-provider/Measurement.test.ts` covers all three types.
+
+## 2026-12-11: measurement lookup by binary search, and init() that replaces instead of appends
+
+A performance pass measured where a refresh spends its time. The default
+`direction-first` strategy, and `speed-first` and `time-frame`, look up the
+measurement at a timestamp with
+[`MatchUtils.findMeasurementAtTime`](../src/matcher/MatchUtils.ts), which
+was a linear `find` per lookup, so matching was O(n x m). On synthetic
+history with one update every 10 seconds per entity (Node on the
+workstation; a wall tablet or phone is slower), one `refreshData()` pass
+took:
+
+| Period | Before | After |
+| --- | --- | --- |
+| 1 day (8,640 points per entity) | 52 ms | 6 ms |
+| 7 days (60,480 points per entity) | 2,154 ms | 45 ms |
+
+Matching alone over 7 days went from 1.4 to 2.1 s per strategy to 2 to
+11 ms. The card runs this on the browser's main thread at every
+`refresh_interval` (default 300 s), so a long period used to freeze the
+dashboard for that long. The remaining 45 ms is counting and percentages,
+which is linear and was left alone.
+
+The lookup is now a binary search on `startTime` for the last measurement
+that started at or before the timestamp, then a short walk back over
+measurements whose `endTime` equals it. This returns the same measurement
+the linear `find` did (the first one whose interval contains the
+timestamp) as long as start times are sorted and each `endTime` is at most
+the next `startTime`. The provider already depends on that ordering:
+history comes back sorted and `sortAndFillEndTime()` sets each end time to
+the next start time; statistics periods do not overlap. Only the last
+measurement's end time comes from the browser clock and can be earlier
+than its own start, which the walk handles. `MatchUtils.test.ts` compares
+the result with a linear search on generated history and statistics
+shapes with duplicate timestamps, gaps, and that clock skew, and the
+benchmark produced identical matches and rose percentages before and
+after with the clock fixed. `FullTimeMatcher` sorts and merges instead of
+looking up, so it was already O(n log n) and is unchanged.
+
+The same pass found that `WindRoseDirigent.init()` and
+`EntityStatesProcessor.init()` appended their per-wind-speed-entity
+objects (speed units, speed range services, measurement counters, current
+speed arrows, speed converters) instead of replacing them. `init()` runs
+again on every `setConfig()` after the first `hass`, which the dashboard
+editor triggers on each config change. The lists grew with each edit,
+and because they are read by index, the card kept using the first
+config's speed ranges and units until the page was reloaded. Both now
+start from empty lists. `WindRoseDirigent.test.ts` and
+`EntityStatesProcessor.test.ts` cover it. Arrows drawn by the discarded
+renderers are not removed from the SVG by this change; that is unverified
+in a live editor and left for a separate pass.
+
+Not changed, measured or reasoned as not worth it: `SvgUtil.getTextLength`
+reads `bbox()`, but only while dimensions are calculated at init, not per
+refresh; the `hass` setter does a handful of property reads per call; the
+bundle is 257 KB minified, of which svg.js is 77 KB and the card's own code
+153 KB, with no unused dependency large enough to matter. Fetching only
+the new history since the last refresh instead of the whole period on
+each refresh would cut server and websocket load further, but it changes
+how data is cached and is a feature of its own.

@@ -100,6 +100,10 @@ export class WindRoseDirigent {
         this.templateParser = new TemplateParser(this.dateTimeFormatter);
         this.htmlRenderer = new HtmlRenderer(cardConfig, this.templateParser);
 
+        this.outputSpeedUnits = [];
+        this.speedRangeServices = [];
+        this.measurementCounters = [];
+        this.currentSpeedRenderers = [];
         for (const windSpeedEntity of this.cardConfig.windspeedEntities) {
             const outputSpeedUnit = SpeedUnits.getSpeedUnit(windSpeedEntity.outputSpeedUnit);
             const speedRangeService = new SpeedRangeService(outputSpeedUnit, windSpeedEntity);

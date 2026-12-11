@@ -1,8 +1,12 @@
-### Unreleased
+### v2026.12.11.1
 
-Fork changes not yet released (trooperthorn/ha_card_windrose).
+Fork release (trooperthorn/ha_card_windrose). Releases now use date-based versions (YYYY.MM.DD.N) instead of 2.x numbers.
+
+Performance:
+- Matching direction and speed history is much faster. The `direction-first` (default), `speed-first` and `time-frame` strategies searched the whole list of measurements for every point; they now use a binary search with the same results. Processing a refresh of 7 days of 10-second history went from about 2.2 s to 45 ms (measured in Node on a desktop; slower devices scale accordingly). That work runs on the page's main thread, so long periods no longer block the dashboard for seconds at each refresh. See `docs/decisions.md`.
 
 Fixes:
+- After a config change in the dashboard editor, the card used the first config's speed ranges, speed units and current speed arrows until the page was reloaded, and kept a growing list of them. Each config change now replaces them.
 - `data_period.from_date`/`to_date` works again. The active period was copied without its fixed dates, so every fixed date range failed with "No data period config option available." The v2.8.0 change for #226 only added stricter ISO 8601 validation, which did not fix this. Ported from upstream 936e87d. Fixes #226
 - Statistics (`use_statistics`) whose first value is 0 are read correctly. A first value of 0 was treated as a missing statistic. Ported from upstream ef94615 (statistics fix only). Fixes #228
 

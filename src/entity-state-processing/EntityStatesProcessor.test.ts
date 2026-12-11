@@ -82,3 +82,22 @@ describe('EntityStatesProcessor update flags', () => {
         expect(processor.hasUpdates()).toBe(true);
     });
 });
+
+describe('EntityStatesProcessor.init', () => {
+
+    test('a second init converts with the new config, not the first one', () => {
+        const processor = createProcessor();
+        processor.init(new CardConfigWrapper({
+            type: 'windrose-card',
+            data_period: { period_back: '-4h' },
+            wind_direction_entity: { entity: 'sensor.direction' },
+            windspeed_entities: [
+                { entity: 'sensor.speed', name: 'Speed', speed_unit: 'mps', output_speed_unit: 'kph', current_speed_arrow: true },
+            ],
+        } as unknown as CardConfig));
+        processor.updateHass(hassWith(states));
+
+        // sensor.speed is 3 m/s, which is 10.8 km/h.
+        expect(processor.getWindSpeed(0)).toBeCloseTo(10.8);
+    });
+});
