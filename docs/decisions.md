@@ -355,3 +355,26 @@ bundle is 257 KB minified, of which svg.js is 77 KB and the card's own code
 the new history since the last refresh instead of the whole period on
 each refresh would cut server and websocket load further, but it changes
 how data is cached and is a feature of its own.
+
+## 2026-12-11: no animation on the first draw
+
+Sean asked to remove the animation at the start of rendering, and chose
+the initial load only over also dropping the refresh animation or every
+animation. A load (the first `hass` after `setConfig()`, which includes a
+config change in the editor) now calls `refreshMeasurements(false)`, so
+the rose and bars are drawn at full size without the 300 ms delay.
+`disable_animations` keeps its meaning for interval refreshes and period
+buttons.
+
+The arrows, the sun marker and the compass rotation were not covered by
+`disable_animations` at all; they took 700 ms to swing in from north.
+Placing them without motion only on each renderer's first call was not
+enough: at load the direction arrow is positioned on the first `hass`
+before the compass rotation is known, again when the compass block runs,
+and again when data arrives, so a first-call rule still swung it.
+`WindRoseDirigent` instead keeps `graphsRendered` false until the first
+`renderGraphs()` pass has drawn everything, passes it as the `animate`
+flag to every indicator draw, and resets it in `init()`. Checked in the
+browser pane against the previous bundle: 54 animation frames with
+movement in the 2 s after the first draw before, none after; a live
+direction change and a refresh still animate.

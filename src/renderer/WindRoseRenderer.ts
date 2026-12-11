@@ -14,5 +14,5 @@ export interface WindRoseRenderer {
 
     removeGraphs(): void;
 
-    rotateWindRose(): void;
+    rotateWindRose(animate: boolean): void;
 }

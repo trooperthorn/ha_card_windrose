@@ -116,7 +116,8 @@ export class WindRoseCard extends LitElement {
             this.measurementProvider = new HAMeasurementProvider(new HAWebservice(this._hass), dateTimeFormatter, this.cardConfig);
             this.windRoseDirigent.init(this.cardConfig, this.measurementProvider, this.entityStateProcessor, dateTimeFormatter, this._hass);
             this.entityStateProcessor.init(this.cardConfig)
-            this.refreshMeasurements(!this.cardConfig.disableAnimations);
+            // The first draw of a config is not animated; later refreshes are.
+            this.refreshMeasurements(false);
         } catch(e) {
             Log.error("Error during init: ", e);
             this.errorMessage = e as string;
