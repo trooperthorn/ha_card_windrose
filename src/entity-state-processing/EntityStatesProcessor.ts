@@ -37,6 +37,7 @@ export class EntityStatesProcessor {
             this.cardConfig.windDirectionEntity.entity, this.cardConfig.windDirectionEntity.attribute);
 
         this.windSpeedStates = [];
+        this.windSpeedConverterFuncs = [];
         this.cardConfig.windspeedEntities.forEach((windSpeedEntity, index) => {
             this.windSpeedStates.push(new EntityState(windSpeedEntity.currentSpeedArrow || this.cardConfig.currentDirection.showArrow, windSpeedEntity.entity, windSpeedEntity.attribute));
             this.windSpeedConverterFuncs.push(new WindSpeedConverter(SpeedUnits.getSpeedUnit(cardConfig.windspeedEntities[index].outputSpeedUnit))
